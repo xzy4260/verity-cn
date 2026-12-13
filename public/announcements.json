@@ -2,6 +2,19 @@
   "schema": 1,
   "announcements": [
     {
+      "id": "2026-12-13-v3.5.4-release",
+      "level": "info",
+      "title": "Verity-cn v3.5.4 正式上线",
+      "date": "2026-12-13",
+      "file": "announcements/2026-12-13-v3.5.4-release.md",
+      "expires": "",
+      "minVersion": "",
+      "maxVersion": "",
+      "popup": false,
+      "link": "https://mod.veritycn.site/changelog",
+      "linkText": "查看更新日志"
+    },
+    {
       "id": "2026-12-13-announcement-system",
       "level": "info",
       "title": "Verity-cn 模组公告系统正式上线",

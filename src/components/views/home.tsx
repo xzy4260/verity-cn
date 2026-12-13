@@ -113,6 +113,11 @@ export function HomeView({ locale }: { locale: LocaleCode }) {
 
   const versions = [
     {
+      v: "v3.5.4",
+      date: "2026-12",
+      desc: t("page.105"),
+    },
+    {
       v: "v3.5.3",
       date: "2026-11",
       desc: t("page.104"),
@@ -534,7 +539,7 @@ export function HomeView({ locale }: { locale: LocaleCode }) {
         </Reveal>
 
         <div className="mt-10 lg:mt-12 space-y-4">
-          {versions.slice(0, 5).map((v, i) => (
+          {versions.slice(0, 6).map((v, i) => (
             <Reveal key={v.v} delay={i * 40}>
               <div className="flex items-start gap-4 rounded-xl border p-4 transition-colors sm:p-5 hover:border-foreground/15">
                 <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-sm font-bold text-primary">
@@ -544,7 +549,7 @@ export function HomeView({ locale }: { locale: LocaleCode }) {
                   <div className="flex items-center gap-2">
                     <span className="font-semibold">{v.v}</span>
                     <span className="text-xs text-muted-foreground">{v.date}</span>
-                    {v.v === "v3.5.3" && (
+                    {v.v === "v3.5.4" && (
                       <Badge variant="secondary" className="text-xs">{t("page.082")}</Badge>
                     )}
                   </div>
@@ -554,7 +559,7 @@ export function HomeView({ locale }: { locale: LocaleCode }) {
             </Reveal>
           ))}
 
-          {versions.length > 5 && (
+          {versions.length > 6 && (
             <Reveal delay={200}>
               <div
                 className="flex items-center justify-center rounded-xl border border-dashed px-4 py-3 text-muted-foreground"

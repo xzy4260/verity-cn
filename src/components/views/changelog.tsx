@@ -12,6 +12,70 @@ export function ChangelogView({ locale }: { locale: LocaleCode }) {
   const t = getT(locale);
   const changelog = [
     {
+      v: "v3.5.4",
+      date: "2026-12-13",
+      title: t("changelog.916"),
+      sections: [
+        {
+          title: t("changelog.917"),
+          items: [
+            t("changelog.918"),
+            t("changelog.919"),
+            t("changelog.920"),
+            t("changelog.921"),
+            t("changelog.922"),
+            t("changelog.923"),
+            t("changelog.924"),
+            t("changelog.925"),
+            t("changelog.926"),
+            t("changelog.927"),
+            t("changelog.928"),
+            t("changelog.929"),
+            t("changelog.930"),
+            t("changelog.931"),
+            t("changelog.932"),
+          ],
+        },
+        {
+          title: t("changelog.933"),
+          items: [
+            t("changelog.934"),
+            t("changelog.935"),
+            t("changelog.936"),
+            t("changelog.937"),
+            t("changelog.938"),
+            t("changelog.939"),
+            t("changelog.940"),
+            t("changelog.941"),
+            t("changelog.942"),
+            t("changelog.943"),
+            t("changelog.944"),
+            t("changelog.945"),
+            t("changelog.946"),
+            t("changelog.947"),
+            t("changelog.948"),
+            t("changelog.949"),
+            t("changelog.950"),
+          ],
+        },
+        {
+          title: t("changelog.951"),
+          items: [
+            t("changelog.952"),
+            t("changelog.953"),
+            t("changelog.954"),
+            t("changelog.955"),
+            t("changelog.956"),
+            t("changelog.957"),
+            t("changelog.958"),
+            t("changelog.959"),
+            t("changelog.960"),
+            t("changelog.961"),
+          ],
+        },
+      ],
+    },
+    {
       v: "v3.5.3",
       date: "2026-11-01",
       title: t("changelog.897"),
@@ -1205,7 +1269,7 @@ export function ChangelogView({ locale }: { locale: LocaleCode }) {
               <div className="flex items-center gap-2">
                 <h2 className="text-xl font-semibold">{c.v}</h2>
                 <span className="text-sm text-muted-foreground">{c.date}</span>
-                {c.v === "v3.5.3" && <Badge variant="secondary" className="text-xs">{t("changelog.833")}</Badge>}
+                {c.v === "v3.5.4" && <Badge variant="secondary" className="text-xs">{t("changelog.833")}</Badge>}
               </div>
               <p className="mt-1 text-sm font-medium text-muted-foreground">{c.title}</p>
 
