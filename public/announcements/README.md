@@ -5,35 +5,24 @@
 ```
 announcements.json          ← 索引（唯一入口，只放元数据）
 announcements/              ← 正文（一条公告一个文件）
-├─ 2026-12-13-announcement-system.html
+├─ 2026-12-13-announcement-system.md
 ├─ 2026-12-20-maintenance.md
 └─ 2027-01-01-event.md
 ```
 
 ## 命名
 
-`YYYY-MM-DD-短标识.md` 或 `YYYY-MM-DD-短标识.html`。文件名与索引里的 `id` 保持一致，便于对照。
+`YYYY-MM-DD-短标识.md`。文件名与索引里的 `id` 保持一致，便于对照。
 
 `id` 只允许 `[a-z0-9._-]`，且全站唯一 —— 客户端的已读状态按它记录，改动 `id` 等于让所有玩家重新读一遍。
 
 ## 正文格式
 
-| 格式 | `format` | 适用场景 |
-| --- | --- | --- |
-| Markdown | `md` | 日常通知。标题、加粗、列表、表格、引用、代码块、图片都支持 |
-| HTML | `html` | 需要精细排版时。单文件、内联样式，不引用外部 CSS/JS |
+**一律 Markdown**。客户端不再区分格式字段，所有公告都按标准 Markdown 渲染，与模组现有界面的视觉风格保持一致。
 
-HTML 公告请自包含：样式写在 `<style>` 里，不要外链字体或脚本，避免客户端解析器或离线场景下渲染异常。
+支持：标题、加粗/斜体、列表、引用、表格、代码块、分隔线、链接与图片。
 
-### 关于 `.html` 的 308 跳转
-
-Cloudflare Pages 默认把 `/x.html` 308 重定向到 `/x`。模组客户端默认不跟随重定向，会拿不到正文。仓库根的 `public/_redirects` 已加一条 200 代理重写来抹平这个行为：
-
-```txt
-/announcements/*.html  /announcements/:splat  200
-```
-
-因此索引里的 `file` **照常写带 `.html` 的完整路径**即可，线上直连返回 200、地址栏也不变。若将来把公告挪到别的目录，记得同步加一条同样的规则。
+不支持（请不要写，会原样显示为文本）：内联 HTML 标签、自定义样式、脚本。
 
 ## 索引字段
 
@@ -44,10 +33,9 @@ Cloudflare Pages 默认把 `/x.html` 308 重定向到 `/x`。模组客户端默�
     {
       "id": "2026-12-13-announcement-system",
       "level": "info",
-      "title": "Verity-cn 官方公告系统已正式启用",
+      "title": "Verity-cn 模组公告系统正式上线",
       "date": "2026-12-13",
-      "format": "html",
-      "file": "announcements/2026-12-13-announcement-system.html",
+      "file": "announcements/2026-12-13-announcement-system.md",
       "expires": "",
       "minVersion": "",
       "maxVersion": "",
@@ -60,7 +48,7 @@ Cloudflare Pages 默认把 `/x.html` 308 重定向到 `/x`。模组客户端默�
 ```
 
 - `level` —— `info` 灰 / `warning` 黄 / `critical` 红
-- `file` —— 相对路径或同域 `https`，域名只允许 `mod.veritycn.site`
+- `file` —— 相对路径或同域 `https`，域名只允许 `mod.veritycn.site`；后缀固定 `.md`
 - `expires` —— 过期后客户端直接丢弃，可空
 - `minVersion` / `maxVersion` —— 用现有 UpdateChecker 的数字段比较，空表示不限
 - `popup` —— 预留字段，本期只记录不使用
@@ -68,24 +56,33 @@ Cloudflare Pages 默认把 `/x.html` 308 重定向到 `/x`。模组客户端默�
 
 ## 发布流程
 
-1. 在本目录新建正文文件；
+1. 在本目录新建 `.md` 正文文件；
 2. 在 `public/announcements.json` 的 `announcements` 数组追加一项；
 3. 提交并推送，Cloudflare Pages 自动构建，几分钟后生效。
 
-## Markdown 模板
+## 模板
 
 ```markdown
 # 公告标题
 
-> 一句话摘要，说明这条公告为什么值得现在读。
+**发布时间**：2026-12-20  
+**类型**：系统公告
 
-正文……
+一句话摘要，说明这条公告为什么值得现在读。
 
-## 小节标题
+### 小节标题
 
 - 要点一
 - 要点二
+
+> **提示**：需要玩家留意的一句话。
+
+---
+
+Verity-cn 开发组
 ```
+
+> 行尾两个空格是 Markdown 的硬换行，用来让「发布时间 / 类型」分行显示。
 
 ## 撰写建议
 
