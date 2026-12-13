@@ -1,2 +1,7 @@
 /docs  /docs/play  301
 /docs/  /docs/play  301
+
+# 公告已统一为 Markdown，客户端不再区分格式。
+# 早期发布过的 .html 正文仍留在 Cloudflare 边缘缓存里（s-maxage=604800），
+# 用 301 把它们永久导向同名 .md，避免旧内容继续被读到。
+/announcements/*.html  /announcements/:splat.md  301
