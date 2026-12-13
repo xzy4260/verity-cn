@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "announcements": [
+    {
+      "id": "2026-12-13-announcement-system",
+      "level": "info",
+      "title": "Verity-cn 官方公告系统已正式启用",
+      "date": "2026-12-13",
+      "format": "html",
+      "file": "announcements/2026-12-13-announcement-system.html",
+      "expires": "",
+      "minVersion": "",
+      "maxVersion": "",
+      "popup": false,
+      "link": "https://mod.veritycn.site/changelog",
+      "linkText": "查看更新日志"
+    }
+  ]
+}

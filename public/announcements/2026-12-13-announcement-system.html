@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verity-cn 官方公告系统已正式启用</title>
+<meta name="description" content="从 2026-12-13 起，Verity-cn 的官方消息统一通过 announcements.json 发布，支持 Markdown 与 HTML 两种正文格式。">
+<meta name="color-scheme" content="dark light">
+<style>
+  :root {
+    --bg: #0b0f14;
+    --bg-soft: #111823;
+    --card: rgba(255, 255, 255, 0.035);
+    --line: rgba(255, 255, 255, 0.09);
+    --line-strong: rgba(255, 255, 255, 0.16);
+    --text: #e6edf3;
+    --muted: #93a1b1;
+    --accent: #4ade9c;
+    --accent-2: #7dd3fc;
+    --warn: #f5c451;
+    --danger: #f87171;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background:
+      radial-gradient(1100px 520px at 12% -8%, rgba(74, 222, 156, 0.14), transparent 60%),
+      radial-gradient(900px 480px at 92% 4%, rgba(125, 211, 252, 0.12), transparent 62%),
+      var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+      "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    font-size: 16px;
+    line-height: 1.78;
+    letter-spacing: 0.01em;
+  }
+
+  .wrap {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 56px 22px 72px;
+  }
+
+  /* ---------- 头部 ---------- */
+
+  .hero {
+    padding: 0 0 30px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .chip {
+    display: inline-block;
+    padding: 4px 11px;
+    border: 1px solid rgba(74, 222, 156, 0.45);
+    border-radius: 999px;
+    background: rgba(74, 222, 156, 0.1);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    line-height: 1.5;
+  }
+
+  h1 {
+    margin: 18px 0 12px;
+    font-size: 33px;
+    line-height: 1.32;
+    letter-spacing: -0.015em;
+    font-weight: 750;
+    background: linear-gradient(96deg, #ffffff 8%, var(--accent) 62%, var(--accent-2) 96%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .sub {
+    margin: 0 0 18px;
+    font-size: 17px;
+    color: var(--muted);
+  }
+
+  .meta {
+    margin: 0;
+    font-size: 13px;
+    color: #6f7d8c;
+    letter-spacing: 0.04em;
+  }
+
+  .meta span + span::before {
+    content: "·";
+    margin: 0 8px;
+    color: #46525f;
+  }
+
+  /* ---------- 正文 ---------- */
+
+  h2 {
+    margin: 46px 0 14px;
+    font-size: 21px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  h2::before {
+    content: "";
+    display: inline-block;
+    width: 4px;
+    height: 17px;
+    margin-right: 11px;
+    border-radius: 2px;
+    background: linear-gradient(180deg, var(--accent), var(--accent-2));
+    vertical-align: -2px;
+  }
+
+  h3 {
+    margin: 28px 0 10px;
+    font-size: 16px;
+    font-weight: 650;
+    color: #cfdae6;
+  }
+
+  p { margin: 0 0 16px; }
+
+  a {
+    color: var(--accent-2);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(125, 211, 252, 0.32);
+  }
+
+  strong { color: #ffffff; font-weight: 650; }
+
+  em { color: var(--muted); font-style: normal; }
+
+  ul, ol { margin: 0 0 16px; padding-left: 22px; }
+
+  li { margin: 7px 0; }
+
+  li::marker { color: var(--accent); }
+
+  hr {
+    margin: 42px 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  code {
+    padding: 2px 6px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.055);
+    font-family: var(--mono);
+    font-size: 0.87em;
+    color: #cfe9dd;
+    word-break: break-word;
+  }
+
+  pre {
+    margin: 0 0 18px;
+    padding: 16px 18px;
+    overflow-x: auto;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: #0a1017;
+    line-height: 1.62;
+  }
+
+  pre code {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 13px;
+    color: #c8d6e3;
+  }
+
+  blockquote {
+    margin: 0 0 20px;
+    padding: 16px 18px;
+    border-left: 3px solid rgba(74, 222, 156, 0.55);
+    border-radius: 0 10px 10px 0;
+    background: rgba(74, 222, 156, 0.055);
+    color: #c3d0dc;
+  }
+
+  blockquote p:last-child { margin-bottom: 0; }
+
+  /* ---------- 卡片 ---------- */
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 0 0 20px;
+  }
+
+  .card {
+    padding: 15px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+  }
+
+  .card h4 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: 650;
+    color: #ffffff;
+  }
+
+  .card p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  .level {
+    display: inline-block;
+    padding: 1px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    vertical-align: 1px;
+  }
+
+  .level.info { background: rgba(148, 163, 184, 0.16); color: #b8c4d2; border: 1px solid rgba(148, 163, 184, 0.34); }
+  .level.warning { background: rgba(245, 196, 81, 0.14); color: var(--warn); border: 1px solid rgba(245, 196, 81, 0.38); }
+  .level.critical { background: rgba(248, 113, 113, 0.14); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.38); }
+
+  .note {
+    margin: 0 0 20px;
+    padding: 15px 17px;
+    border: 1px solid rgba(245, 196, 81, 0.26);
+    border-radius: 12px;
+    background: rgba(245, 196, 81, 0.06);
+    font-size: 14.5px;
+    color: #d8cfae;
+  }
+
+  .note b { color: var(--warn); }
+
+  /* ---------- 表格 ---------- */
+
+  .table-scroll { overflow-x: auto; margin: 0 0 20px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+  }
+
+  th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    font-size: 12.5px;
+    font-weight: 650;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    text-transform: uppercase;
+    white-space: nowrap;
+    background: rgba(255, 255, 255, 0.028);
+  }
+
+  tbody tr:last-child td { border-bottom: 0; }
+
+  td:first-child { white-space: nowrap; }
+
+  td code { font-size: 12.5px; }
+
+  /* ---------- 步骤 ---------- */
+
+  .steps { counter-reset: step; list-style: none; padding-left: 0; }
+
+  .steps li {
+    counter-increment: step;
+    position: relative;
+    padding-left: 40px;
+    margin: 0 0 18px;
+  }
+
+  .steps li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 25px;
+    height: 25px;
+    border: 1px solid rgba(74, 222, 156, 0.4);
+    border-radius: 50%;
+    background: rgba(74, 222, 156, 0.1);
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 23px;
+    text-align: center;
+  }
+
+  /* ---------- 结尾 ---------- */
+
+  .footer {
+    margin-top: 52px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    font-size: 13.5px;
+    color: #77848f;
+  }
+
+  .footer a { color: #9fb0bf; border-bottom-color: rgba(159, 176, 191, 0.28); }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 560px) {
+    .wrap { padding: 38px 18px 56px; }
+    h1 { font-size: 26px; }
+    .sub { font-size: 15.5px; }
+    h2 { font-size: 19px; }
+    body { font-size: 15px; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .hero, h2, p, .cards, .table-scroll, pre, .steps li {
+      animation: rise 0.5s ease both;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <header class="hero">
+    <span class="chip">系统上线</span>
+    <h1>Verity-cn 官方公告系统已正式启用</h1>
+    <p class="sub">从今天起，模组的每一条官方消息，都只有一个入口。</p>
+    <p class="meta"><span>2026-12-13</span><span>官方公告</span><span>阅读约 3 分钟</span></p>
+  </header>
+
+  <p>过去，模组的消息分散在更新日志、关于页和玩家群里：新版本发没发、服务什么时候维护、活动什么时候开始，常常得翻聊天记录才能确认。今天起，这些内容统一收进 <code>announcements.json</code> —— 一份随时可读、永远最新的官方时间线。</p>
+
+  <blockquote>
+    <p><strong>唯一入口：</strong><code>https://mod.veritycn.site/announcements.json</code><br>
+    索引只放元数据，正文按「一条公告一个文件」存放在 <code>announcements/</code> 下。索引足够小，打开很快；正文可以随时修订；新增一条公告，只需要多一个文件、多一行配置。</p>
+  </blockquote>
+
+  <h2>三条等级，一眼分辨轻重</h2>
+
+  <p>每条公告都带一个等级，客户端据此决定用哪种颜色呈现，你也可以据此决定「现在就看」还是「待会儿再看」。</p>
+
+  <div class="cards">
+    <div class="card">
+      <h4><span class="level info">info</span> 灰色</h4>
+      <p>版本发布、功能上线、文档更新这类日常消息。</p>
+    </div>
+    <div class="card">
+      <h4><span class="level warning">warning</span> 黄色</h4>
+      <p>需要你留意：服务调整、接口变更、限时提醒。</p>
+    </div>
+    <div class="card">
+      <h4><span class="level critical">critical</span> 红色</h4>
+      <p>必须处理：影响正常使用的故障、安全相关事项。</p>
+    </div>
+  </div>
+
+  <h2>两种正文格式，各写所长</h2>
+
+  <p>公告正文支持 <strong>Markdown</strong> 与 <strong>HTML</strong> 两种格式，由索引里的 <code>format</code> 字段决定客户端用哪个解析器。</p>
+
+  <ul>
+    <li><strong>Markdown</strong> —— 写得快。标题、加粗、列表、表格、引用、代码块、图片都能用，适合绝大多数通知。</li>
+    <li><strong>HTML</strong> —— 排得细。需要更精致的版式、分栏、强调块时用它，比如你现在读的这篇。</li>
+  </ul>
+
+  <p>两种格式共用同一套索引与同一套字段，换格式只需要改两个值：<code>format</code> 与 <code>file</code> 的后缀。</p>
+
+  <h2>客户端会替你处理这些细节</h2>
+
+  <ul>
+    <li><strong>已读状态按 <code>id</code> 记录</strong> —— 同一条公告不会反复打扰你，看过就是看过。</li>
+    <li><strong>过期自动丢弃</strong> —— <code>expires</code> 之后的内容不再展示，避免旧消息误导。</li>
+    <li><strong>按版本过滤</strong> —— <code>minVersion</code> / <code>maxVersion</code> 用现有的数字段比较，只把适合你当前版本的公告推给你。</li>
+    <li><strong><code>popup</code> 为预留字段</strong> —— 本期只记录、不弹窗，未来需要强提醒时再启用。</li>
+  </ul>
+
+  <h2>字段一览</h2>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr><th>字段</th><th>说明</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>id</code></td><td>唯一标识，已读状态按它记录；只用 <code>[a-z0-9._-]</code></td></tr>
+        <tr><td><code>level</code></td><td><code>info</code> 灰 / <code>warning</code> 黄 / <code>critical</code> 红</td></tr>
+        <tr><td><code>format</code></td><td><code>md</code> 或 <code>html</code>，决定用哪个解析器</td></tr>
+        <tr><td><code>file</code></td><td>相对路径或同域 https；只允许 <code>mod.veritycn.site</code></td></tr>
+        <tr><td><code>expires</code></td><td>过期后客户端直接丢弃，可空</td></tr>
+        <tr><td><code>minVersion</code> / <code>maxVersion</code></td><td>用现有 UpdateChecker 的数字段比较；空表示不限</td></tr>
+        <tr><td><code>popup</code></td><td>预留字段，本期只记录不使用</td></tr>
+        <tr><td><code>link</code> / <code>linkText</code></td><td>卡片底部的附加按钮，可空</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>写一篇新公告，只要三步</h2>
+
+  <ol class="steps">
+    <li>
+      <strong>新建正文文件。</strong><br>
+      在 <code>announcements/</code> 下按 <code>YYYY-MM-DD-短标识.md</code>（或 <code>.html</code>）命名，一条公告一个文件。
+    </li>
+    <li>
+      <strong>追加一条索引。</strong><br>
+      在 <code>announcements.json</code> 的 <code>announcements</code> 数组里加一项，字段含义见上表。
+    </li>
+    <li>
+      <strong>提交仓库。</strong><br>
+      Cloudflare Pages 会自动构建，几分钟后新公告即可在客户端读到。
+    </li>
+  </ol>
+
+<pre><code>{
+  "schema": 1,
+  "announcements": [
+    {
+      "id": "2026-12-13-announcement-system",
+      "level": "info",
+      "title": "Verity-cn 官方公告系统已正式启用",
+      "date": "2026-12-13",
+      "format": "html",
+      "file": "announcements/2026-12-13-announcement-system.html",
+      "expires": "",
+      "minVersion": "",
+      "maxVersion": "",
+      "popup": false,
+      "link": "https://mod.veritycn.site/changelog",
+      "linkText": "查看更新日志"
+    }
+  ]
+}</code></pre>
+
+  <div class="note">
+    <b>提示：</b>公告系统会保持克制 —— 这里只发与模组本身有关的事：版本、服务、活动与必要的提醒。不刷屏，是这套系统存在的意义。
+  </div>
+
+  <h2>写在最后</h2>
+
+  <p>公告系统不是新功能，而是把「官方消息」这件事做正规：一个可校验的索引、一套清晰的字段、两种够用的正文格式。它对写的人友好，对读的人也友好。</p>
+
+  <p>如果你发现某条公告有误、过期未撤或格式错乱，欢迎在 <a href="https://github.com/xzy4260/verity-cn/issues">GitHub 仓库</a> 提 Issue —— 公告是官方承诺的一部分，我们会认真对待每一条反馈。</p>
+
+  <div class="footer">
+    Verity-cn · Minecraft AI 伴侣模组中文本地化版
+    <div class="links">
+      <a href="https://mod.veritycn.site/">官方网站</a>
+      <a href="https://mod.veritycn.site/download">下载</a>
+      <a href="https://mod.veritycn.site/changelog">更新日志</a>
+      <a href="https://github.com/xzy4260/verity-cn">GitHub</a>
+    </div>
+  </div>
+
+</main>
+</body>
+</html>
