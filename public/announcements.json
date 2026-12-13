@@ -14,6 +14,20 @@
       "popup": false,
       "link": "https://mod.veritycn.site/changelog",
       "linkText": "查看更新日志"
+    },
+    {
+      "id": "2026-12-13-announcement-system-md",
+      "level": "info",
+      "title": "Verity-cn 官方公告系统已正式启用（Markdown 简版）",
+      "date": "2026-12-13",
+      "format": "md",
+      "file": "announcements/2026-12-13-announcement-system.md",
+      "expires": "",
+      "minVersion": "",
+      "maxVersion": "",
+      "popup": false,
+      "link": "https://mod.veritycn.site/download",
+      "linkText": "前往下载"
     }
   ]
 }

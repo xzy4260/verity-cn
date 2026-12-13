@@ -1,2 +1,7 @@
 /docs  /docs/play  301
 /docs/  /docs/play  301
+
+# Cloudflare Pages 会把 *.html 308 重定向到无后缀路径，
+# 而公告索引里的 file 要求原样可取（模组客户端默认不跟随重定向）。
+# 这里用 200 代理把带 .html 后缀的请求内部重写到同一份内容，浏览器地址不变。
+/announcements/*.html  /announcements/:splat  200
