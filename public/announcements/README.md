@@ -25,6 +25,16 @@ announcements/              ← 正文（一条公告一个文件）
 
 HTML 公告请自包含：样式写在 `<style>` 里，不要外链字体或脚本，避免客户端解析器或离线场景下渲染异常。
 
+### 关于 `.html` 的 308 跳转
+
+Cloudflare Pages 默认把 `/x.html` 308 重定向到 `/x`。模组客户端默认不跟随重定向，会拿不到正文。仓库根的 `public/_redirects` 已加一条 200 代理重写来抹平这个行为：
+
+```txt
+/announcements/*.html  /announcements/:splat  200
+```
+
+因此索引里的 `file` **照常写带 `.html` 的完整路径**即可，线上直连返回 200、地址栏也不变。若将来把公告挪到别的目录，记得同步加一条同样的规则。
+
 ## 索引字段
 
 ```json
