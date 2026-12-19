@@ -31,6 +31,7 @@ export const CLIENT_NAMESPACES = [
   "ui-toc",
   "ui-spotlight-card",
   "ui-verity-model",
+  "ui-music-player",
   "ui-component-showcase",
   "ui-code-block",
   "ui-mode-toggle",

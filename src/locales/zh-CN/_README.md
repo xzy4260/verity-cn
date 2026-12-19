@@ -32,7 +32,7 @@
 | docs-verity-config | 67 | src/app/docs/verity-config/page.tsx |
 | download | 30 | src/app/download/page.tsx |
 | layout | 7 | src/app/layout.tsx |
-| page | 104 | src/app/page.tsx |
+| page | 143 | src/components/views/home.tsx |
 | ui-code-block | 1 | src/components/code-block.tsx |
 | ui-component-showcase | 20 | src/components/component-showcase.tsx |
 | ui-docs-image | 7 | src/components/docs-image.tsx |
@@ -44,4 +44,5 @@
 | ui-site-header | 8 | src/components/site-header.tsx |
 | ui-spotlight-card | 1 | src/components/spotlight-card.tsx |
 | ui-toc | 1 | src/components/toc.tsx |
-| ui-verity-model | 10 | src/components/verity-model.tsx |
+| ui-music-player | 6 | src/components/music-player.tsx |
+| ui-verity-model | 13 | src/components/verity-model.tsx |

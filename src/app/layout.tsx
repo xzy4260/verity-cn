@@ -51,6 +51,10 @@ export default function RootLayout({
       className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
     >
       <body className="relative min-h-full flex flex-col bg-background text-foreground">
+        {/* 脚本没跑起来时，滚动入场的元素默认是透明的，这里兜底显示出来 */}
+        <noscript>
+          <style>{".reveal{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
         {/* 页面级中性顶光（极淡背景，非主页不再单调；首页的网格辉光盖在其上） */}
         <div
           className="pointer-events-none fixed inset-0 -z-10 page-glow"

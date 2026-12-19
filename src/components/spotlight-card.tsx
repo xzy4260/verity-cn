@@ -1,11 +1,10 @@
 "use client";
 
-import { useT } from "@/components/locale-provider";
 import * as React from "react";
 
 /**
  * SpotlightCard — 跟随鼠标的径向光斑卡片（Vercel / Linear 风格细节）。
- * 用在特性 Bento 区，营造t("ui-spotlight-card.001")的高级微交互；尊重 reduced-motion。
+ * 光斑位置写进 CSS 变量，鼠标移动时不会触发 React 重渲染。
  */
 export function SpotlightCard({
   icon,
@@ -23,13 +22,13 @@ export function SpotlightCard({
   horizontal?: boolean;
 }) {
   const ref = React.useRef<HTMLDivElement>(null);
-  const [pos, setPos] = React.useState({ x: 0, y: 0 });
 
   function handleMove(e: React.MouseEvent<HTMLDivElement>) {
     const el = ref.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
-    setPos({ x: e.clientX - r.left, y: e.clientY - r.top });
+    el.style.setProperty("--spot-x", `${e.clientX - r.left}px`);
+    el.style.setProperty("--spot-y", `${e.clientY - r.top}px`);
   }
 
   return (
@@ -40,9 +39,11 @@ export function SpotlightCard({
     >
       {/* 跟随鼠标的高光 */}
       <div
+        aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
         style={{
-          background: `radial-gradient(360px circle at ${pos.x}px ${pos.y}px, color-mix(in oklch, var(--foreground) 7%, transparent), transparent 70%)`,
+          background:
+            "radial-gradient(360px circle at var(--spot-x, 50%) var(--spot-y, 0px), color-mix(in oklch, var(--foreground) 7%, transparent), transparent 70%)",
         }}
       />
       <div

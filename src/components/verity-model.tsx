@@ -1,14 +1,24 @@
 "use client";
 
-import { useT } from "@/components/locale-provider";
-import { useState, useRef, useEffect, useMemo, useCallback } from "react";
-import { Canvas, useThree, useFrame } from "@react-three/fiber";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
+import { useT } from "@/components/locale-provider";
 import { VARIANTS, getTalkingVariant } from "@/lib/verity-variants";
+import { useInView } from "@/hooks/use-in-view";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { DragStrip } from "@/components/drag-strip";
 import { Mic, MicOff, RotateCcw } from "lucide-react";
+
+const CAMERA_Z = 1.5;
+const MIN_Z = 0.3;
+const MAX_Z = 4;
+/** 贴图默认朝向：把脸转到正对镜头 */
+const INITIAL_ROTATION_Y = -Math.PI / 2;
+const DAMPING = 0.9;
 
 // 球体几何体（UV 优化，贴合人脸纹理）
 function createSphereGeometry(
@@ -57,7 +67,6 @@ function VeritySphere({
   isTalking: boolean;
 }) {
   const groupRef = useRef<THREE.Group>(null);
-  const matRef = useRef<THREE.MeshStandardMaterial>(null);
   const targetScale = useRef({ x: 0.5, y: 0.5, z: 0.5 });
   const currentScale = useRef({ x: 0.5, y: 0.5, z: 0.5 });
   const geometry = useMemo(() => createSphereGeometry(0.5, 32, 32), []);
@@ -76,9 +85,11 @@ function VeritySphere({
   }, [variant, isTalking]);
 
   useEffect(() => () => texture.dispose(), [texture]);
+  useEffect(() => () => geometry.dispose(), [geometry]);
 
   useFrame(() => {
-    if (!groupRef.current) return;
+    const group = groupRef.current;
+    if (!group) return;
     if (isTalking) {
       const t = performance.now() / 1000;
       const sy = 1.0 + Math.sin(t * 12.375) * 0.12;
@@ -91,7 +102,7 @@ function VeritySphere({
     currentScale.current.x += (targetScale.current.x - currentScale.current.x) * lerp;
     currentScale.current.y += (targetScale.current.y - currentScale.current.y) * lerp;
     currentScale.current.z += (targetScale.current.z - currentScale.current.z) * lerp;
-    groupRef.current.scale.set(
+    group.scale.set(
       currentScale.current.x,
       currentScale.current.y,
       currentScale.current.z
@@ -102,7 +113,6 @@ function VeritySphere({
     <group ref={groupRef}>
       <mesh geometry={geometry}>
         <meshStandardMaterial
-          ref={matRef}
           map={texture}
           transparent
           alphaTest={0.05}
@@ -115,160 +125,166 @@ function VeritySphere({
   );
 }
 
-// 场景（灯光 + 拖拽 + 缩放）
-function Scene({
-  variant,
-  isTalking,
-  onResetRotation,
-}: {
+type SceneProps = {
   variant: string;
   isTalking: boolean;
-  onResetRotation: () => void;
-}) {
+  /** 父组件点「重置」时调用；由场景在 effect 里挂上实现 */
+  resetRef: React.RefObject<(() => void) | null>;
+};
+
+// 场景（灯光 + 拖拽 + 缩放）
+function Scene({ variant, isTalking, resetRef }: SceneProps) {
   const groupRef = useRef<THREE.Group>(null);
-  const { camera, gl } = useThree();
-  const isDragging = useRef(false);
-  const lastMouse = useRef({ x: 0, y: 0 });
-  const velocity = useRef({ x: 0, y: 0 });
-  const pointers = useRef<Map<number, { x: number; y: number }>>(new Map());
-  const pinchStartDist = useRef<number | null>(null);
-  const pinchStartZ = useRef<number>(1.5);
-  const damping = 0.9;
+  const camera = useThree((s) => s.camera);
+  const gl = useThree((s) => s.gl);
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const gesture = useRef({
+    dragging: false,
+    lastX: 0,
+    lastY: 0,
+    vx: 0,
+    vy: 0,
+    pinchDist: null as number | null,
+    pinchZ: CAMERA_Z,
+  });
 
-  const getPinchDist = useCallback(() => {
-    const pts = Array.from(pointers.current.values());
-    if (pts.length < 2) return null;
-    const dx = pts[0].x - pts[1].x;
-    const dy = pts[0].y - pts[1].y;
-    return Math.sqrt(dx * dx + dy * dy);
-  }, []);
-
+  // 初始机位与朝向
   useEffect(() => {
-    camera.position.set(0, 0, 1.5);
+    camera.position.set(0, 0, CAMERA_Z);
     camera.lookAt(0, 0, 0);
-    if (groupRef.current) {
-      groupRef.current.rotation.y = -Math.PI / 2;
-    }
+    groupRef.current?.rotation.set(0, INITIAL_ROTATION_Y, 0);
   }, [camera]);
 
+  // 指针交互：单指/鼠标拖拽旋转，双指捏合缩放，Ctrl/⌘ + 滚轮缩放
   useEffect(() => {
-    (window as any).__verityResetRotation = () => {
-      if (groupRef.current) {
-        groupRef.current.rotation.set(0, 0, 0);
-        velocity.current = { x: 0, y: 0 };
+    const el = gl.domElement;
+    const g = gesture.current;
+    const pts = pointers.current;
+
+    // 重置：回到正面视角与默认距离（原来会复位到侧面，脸会转开）
+    resetRef.current = () => {
+      groupRef.current?.rotation.set(0, INITIAL_ROTATION_Y, 0);
+      g.vx = 0;
+      g.vy = 0;
+      camera.position.z = CAMERA_Z;
+    };
+
+    const pinchDistance = () => {
+      const [a, b] = Array.from(pts.values());
+      if (!a || !b) return null;
+      return Math.hypot(a.x - b.x, a.y - b.y);
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      // 捕获指针：拖到画布外也能继续转，不会因为移出边界而中断
+      if (pts.size === 1) {
+        try {
+          el.setPointerCapture(e.pointerId);
+        } catch {
+          /* 某些浏览器对鼠标右键等场景会抛错，忽略 */
+        }
+        g.dragging = true;
+        g.lastX = e.clientX;
+        g.lastY = e.clientY;
+        g.vx = 0;
+        g.vy = 0;
+      } else if (pts.size === 2) {
+        g.dragging = false;
+        g.vx = 0;
+        g.vy = 0;
+        g.pinchDist = pinchDistance();
+        g.pinchZ = camera.position.z;
       }
     };
-  }, []);
 
-  const handlePointerDown = useCallback(
-    (e: PointerEvent) => {
-      pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pointers.current.size === 1) {
-        // First finger — start drag
-        isDragging.current = true;
-        lastMouse.current = { x: e.clientX, y: e.clientY };
-        velocity.current = { x: 0, y: 0 };
-        gl.domElement.style.cursor = "grabbing";
-      } else if (pointers.current.size === 2) {
-        // Second finger — start pinch
-        isDragging.current = false;
-        velocity.current = { x: 0, y: 0 };
-        pinchStartDist.current = getPinchDist();
-        pinchStartZ.current = camera.position.z;
-      }
-    },
-    [gl, camera, getPinchDist]
-  );
-
-  const handlePointerMove = useCallback(
-    (e: PointerEvent) => {
-      const pt = pointers.current.get(e.pointerId);
+    const onPointerMove = (e: PointerEvent) => {
+      const pt = pts.get(e.pointerId);
       if (!pt) return;
       pt.x = e.clientX;
       pt.y = e.clientY;
 
-      if (pointers.current.size === 2 && pinchStartDist.current !== null) {
-        // Pinch zoom
-        const dist = getPinchDist();
-        if (dist && pinchStartDist.current) {
-          const scale = pinchStartDist.current / dist;
+      if (pts.size === 2 && g.pinchDist) {
+        const dist = pinchDistance();
+        if (dist) {
           camera.position.z = THREE.MathUtils.clamp(
-            pinchStartZ.current * scale,
-            0.3,
-            4
+            g.pinchZ * (g.pinchDist / dist),
+            MIN_Z,
+            MAX_Z
           );
         }
-      } else if (pointers.current.size === 1 && isDragging.current && groupRef.current) {
-        // Single finger drag — rotate
-        const dx = e.clientX - lastMouse.current.x;
-        const dy = e.clientY - lastMouse.current.y;
-        lastMouse.current = { x: e.clientX, y: e.clientY };
-        velocity.current.x = -dy * 0.008;
-        velocity.current.y = -dx * 0.008;
-        groupRef.current.rotation.x -= dy * 0.008;
-        groupRef.current.rotation.y -= dx * 0.008;
+        return;
       }
-    },
-    [camera, getPinchDist]
-  );
+      const group = groupRef.current;
+      if (pts.size === 1 && g.dragging && group) {
+        const dx = e.clientX - g.lastX;
+        const dy = e.clientY - g.lastY;
+        g.lastX = e.clientX;
+        g.lastY = e.clientY;
+        g.vx = -dy * 0.008;
+        g.vy = -dx * 0.008;
+        group.rotation.x -= dy * 0.008;
+        group.rotation.y -= dx * 0.008;
+      }
+    };
 
-  const handlePointerUp = useCallback(
-    (e: PointerEvent) => {
-      pointers.current.delete(e.pointerId);
-      if (pointers.current.size < 2) {
-        pinchStartDist.current = null;
+    const onPointerUp = (e: PointerEvent) => {
+      pts.delete(e.pointerId);
+      if (el.hasPointerCapture?.(e.pointerId)) {
+        try {
+          el.releasePointerCapture(e.pointerId);
+        } catch {
+          /* 已释放，忽略 */
+        }
       }
-      if (pointers.current.size === 0) {
-        isDragging.current = false;
-        gl.domElement.style.cursor = "grab";
-      } else if (pointers.current.size === 1) {
-        // One finger remains — resume drag from its position
-        const remaining = Array.from(pointers.current.entries())[0];
-        lastMouse.current = { x: remaining[1].x, y: remaining[1].y };
-        isDragging.current = true;
+      if (pts.size < 2) g.pinchDist = null;
+      if (pts.size === 0) {
+        g.dragging = false;
+      } else if (pts.size === 1) {
+        // 还剩一根手指：从它当前的位置接着拖
+        const [rest] = Array.from(pts.values());
+        g.lastX = rest.x;
+        g.lastY = rest.y;
+        g.dragging = true;
       }
-    },
-    [gl]
-  );
+    };
 
-  const handleWheel = useCallback(
-    (e: WheelEvent) => {
+    const onWheel = (e: WheelEvent) => {
+      // 不拦截普通滚轮：否则鼠标停在模型上时页面滚不动（触控板捏合自带 ctrlKey）
+      if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       camera.position.z = THREE.MathUtils.clamp(
         camera.position.z + e.deltaY * 0.001,
-        0.3,
-        4
+        MIN_Z,
+        MAX_Z
       );
-    },
-    [camera]
-  );
+    };
+
+    el.addEventListener("pointerdown", onPointerDown);
+    el.addEventListener("pointermove", onPointerMove);
+    el.addEventListener("pointerup", onPointerUp);
+    el.addEventListener("pointercancel", onPointerUp);
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      resetRef.current = null;
+      el.removeEventListener("pointerdown", onPointerDown);
+      el.removeEventListener("pointermove", onPointerMove);
+      el.removeEventListener("pointerup", onPointerUp);
+      el.removeEventListener("pointercancel", onPointerUp);
+      el.removeEventListener("wheel", onWheel);
+    };
+  }, [gl, camera, resetRef]);
 
   useFrame(() => {
-    if (isDragging.current || !groupRef.current) return;
-    velocity.current.x *= damping;
-    velocity.current.y *= damping;
-    groupRef.current.rotation.x += velocity.current.x;
-    groupRef.current.rotation.y += velocity.current.y;
+    const group = groupRef.current;
+    if (!group) return;
+    const g = gesture.current;
+    if (g.dragging) return;
+    g.vx *= DAMPING;
+    g.vy *= DAMPING;
+    group.rotation.x += g.vx;
+    group.rotation.y += g.vy;
   });
-
-  useEffect(() => {
-    const c = gl.domElement;
-    c.style.cursor = "grab";
-    c.addEventListener("pointerdown", handlePointerDown);
-    c.addEventListener("pointermove", handlePointerMove);
-    c.addEventListener("pointerup", handlePointerUp);
-    c.addEventListener("pointercancel", handlePointerUp);
-    c.addEventListener("pointerleave", handlePointerUp);
-    c.addEventListener("wheel", handleWheel, { passive: false });
-    return () => {
-      c.removeEventListener("pointerdown", handlePointerDown);
-      c.removeEventListener("pointermove", handlePointerMove);
-      c.removeEventListener("pointerup", handlePointerUp);
-      c.removeEventListener("pointercancel", handlePointerUp);
-      c.removeEventListener("pointerleave", handlePointerUp);
-      c.removeEventListener("wheel", handleWheel);
-    };
-  }, [gl, handlePointerDown, handlePointerMove, handlePointerUp, handleWheel]);
 
   return (
     <>
@@ -288,33 +304,27 @@ export function VerityModel() {
   const t = useT();
   const [variant, setVariant] = useState("happy");
   const [isTalking, setIsTalking] = useState(false);
-  const stripRef = useRef<HTMLDivElement>(null);
+  const resetRef = useRef<(() => void) | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  // 滚出视口时停掉渲染循环
+  const inView = useInView(containerRef, { rootMargin: "120px 0px" });
 
-  // 表情条：鼠标滚轮横向滚动（悬停时阻止页面纵向滚动）
-  useEffect(() => {
-    const el = stripRef.current;
-    if (!el) return;
-    const onWheel = (e: WheelEvent) => {
-      if (el.scrollWidth <= el.clientWidth) return;
-      e.preventDefault();
-      el.scrollLeft += Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-    };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, []);
-
-  const handleReset = () => {
-    if ((window as any).__verityResetRotation) {
-      (window as any).__verityResetRotation();
-    }
-  };
+  const current = VARIANTS.find((v) => v.id === variant);
+  const activeIndex = Math.max(
+    0,
+    VARIANTS.findIndex((v) => v.id === variant)
+  );
 
   return (
-    <div className="relative flex h-full w-full flex-col">
+    <div ref={containerRef} className="relative flex h-full w-full flex-col">
       {/* 3D 画布 */}
-      <div className="relative flex-1 min-h-0">
+      <div
+        className="relative flex-1 min-h-0 cursor-grab active:cursor-grabbing"
+        title={t("ui-verity-model.002")}
+      >
         <Canvas
-          camera={{ position: [0, 0, 1.5], fov: 45, near: 0.1, far: 100 }}
+          frameloop={inView ? "always" : "never"}
+          camera={{ position: [0, 0, CAMERA_Z], fov: 45, near: 0.1, far: 100 }}
           gl={{
             antialias: true,
             alpha: true,
@@ -322,11 +332,11 @@ export function VerityModel() {
             toneMappingExposure: 1.2,
           }}
           onCreated={({ gl }) => {
-            (gl.domElement as HTMLElement).style.touchAction = "none";
+            gl.domElement.style.touchAction = "none";
           }}
           style={{ background: "transparent" }}
         >
-          <Scene variant={variant} isTalking={isTalking} onResetRotation={handleReset} />
+          <Scene variant={variant} isTalking={isTalking} resetRef={resetRef} />
         </Canvas>
       </div>
 
@@ -334,33 +344,41 @@ export function VerityModel() {
       <div className="flex items-center gap-3 px-3 py-2 border-t border-border/50">
         {/* 当前情绪 */}
         <Badge variant="secondary" className="shrink-0 text-xs">
-          {VARIANTS.find((v) => v.id === variant) ? t(VARIANTS.find((v) => v.id === variant)!.key) : variant}
+          {current ? t(current.key) : variant}
         </Badge>
 
-        {/* 表情选择条（溢出时横向滚动） */}
-        <div
-          ref={stripRef}
-          className="scrollbar-thin-x flex min-w-0 flex-1 items-center gap-1 overflow-x-auto rounded-lg bg-background/80 p-1 backdrop-blur-sm border border-border/50"
+        {/* 表情选择条（内置组件拖拽平移，不依赖浏览器原生横向滚动） */}
+        <DragStrip
+          ariaLabel={t("ui-verity-model.004")}
+          activeIndex={activeIndex}
+          className="min-w-0 flex-1 rounded-lg border border-border/50 bg-background/80 backdrop-blur-sm"
         >
           {VARIANTS.map((v) => (
             <button
               key={v.id}
+              type="button"
+              data-strip-item
+              draggable={false}
+              aria-label={t(v.key)}
+              aria-pressed={variant === v.id}
               onClick={() => setVariant(v.id)}
-              className={`size-7 shrink-0 rounded-md overflow-hidden border-2 transition-all ${
+              className={`size-7 shrink-0 cursor-pointer overflow-hidden rounded-md border-2 transition-all ${
                 variant === v.id
                   ? "border-primary"
                   : "border-transparent opacity-50 hover:opacity-80"
               }`}
-              title={t(v.key)}
             >
-              <img
-                src={`/textures/${v.id}.png`}
-                alt={t(v.key)}
-                className="size-full object-cover"
+              <Image
+                src={`/textures/thumbs/${v.id}.webp`}
+                alt=""
+                width={28}
+                height={28}
+                draggable={false}
+                className="pointer-events-none size-full object-cover"
               />
             </button>
           ))}
-        </div>
+        </DragStrip>
 
         <div className="flex shrink-0 items-center gap-2">
           {/* 说话开关 */}
@@ -373,6 +391,7 @@ export function VerityModel() {
             <Switch
               checked={isTalking}
               onCheckedChange={setIsTalking}
+              aria-label={t("ui-verity-model.003")}
               className="scale-75"
             />
           </div>
@@ -382,8 +401,9 @@ export function VerityModel() {
             variant="ghost"
             size="icon"
             className="size-7"
-            onClick={handleReset}
+            aria-label={t("ui-verity-model.001")}
             title={t("ui-verity-model.001")}
+            onClick={() => resetRef.current?.()}
           >
             <RotateCcw className="size-3.5" />
           </Button>

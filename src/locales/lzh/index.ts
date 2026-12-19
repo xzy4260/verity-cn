@@ -26,6 +26,7 @@ import ns23 from "./ui-site-header.json";
 import ns24 from "./ui-spotlight-card.json";
 import ns25 from "./ui-toc.json";
 import ns26 from "./ui-verity-model.json";
+import ns28 from "./ui-music-player.json";
 import ns27 from "./ui-docs-image.json";
 
 const dict: Record<string, Record<string, string>> = {
@@ -56,6 +57,7 @@ const dict: Record<string, Record<string, string>> = {
   "ui-spotlight-card": ns24 as Record<string, string>,
   "ui-toc": ns25 as Record<string, string>,
   "ui-verity-model": ns26 as Record<string, string>,
+  "ui-music-player": ns28 as Record<string, string>,
   "ui-docs-image": ns27 as Record<string, string>,
 };
 

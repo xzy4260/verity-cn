@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { cn } from "@/lib/utils";
 
 /**
  * 提前触发距离。元素在进入视口之前就把动画播完，
@@ -11,16 +12,18 @@ const PRETRIGGER_MIN = 90;
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? React.useLayoutEffect : React.useEffect;
 
+type RevealTag = "div" | "section" | "article" | "li" | "header" | "footer";
+
 export function Reveal({
   children,
   className = "",
   delay = 0,
-  as: Tag = "div",
+  as = "div",
 }: {
   children: React.ReactNode;
   className?: string;
   delay?: number;
-  as?: React.ElementType;
+  as?: RevealTag;
 }) {
   const ref = React.useRef<HTMLElement>(null);
   const [visible, setVisible] = React.useState(false);
@@ -30,10 +33,9 @@ export function Reveal({
     if (!el) return;
 
     const vh = window.innerHeight || document.documentElement.clientHeight || 0;
-    const margin = PRETRIGGER_MIN;
 
     // 首屏内（含预触发区）的内容立刻显示，保证第一帧就有内容
-    if (el.getBoundingClientRect().top < vh + margin) {
+    if (el.getBoundingClientRect().top < vh + PRETRIGGER_MIN) {
       setVisible(true);
       return;
     }
@@ -53,25 +55,21 @@ export function Reveal({
           }
         }
       },
-      { threshold: 0, rootMargin: `0px 0px ${margin}px 0px` }
+      { threshold: 0, rootMargin: `0px 0px ${PRETRIGGER_MIN}px 0px` }
     );
 
     io.observe(el);
     return () => io.disconnect();
   }, []);
 
-  // @ts-ignore -- polymorphic tag props
-  return (
-    // @ts-ignore
-    <Tag
-      // @ts-ignore
-      ref={ref}
-      // @ts-ignore
-      className={`reveal ${visible ? "is-visible" : ""} ${className}`}
-      // @ts-ignore
-      style={{ transitionDelay: `${Math.min(delay, 100)}ms` }}
-    >
-      {children}
-    </Tag>
+  // 用 createElement 而不是 JSX：标签是动态的，JSX 下 ref 的类型推不出来
+  return React.createElement(
+    as,
+    {
+      ref,
+      className: cn("reveal", visible && "is-visible", className),
+      style: delay ? { transitionDelay: `${Math.min(delay, 100)}ms` } : undefined,
+    },
+    children
   );
 }

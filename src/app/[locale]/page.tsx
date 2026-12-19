@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { type LocaleCode, isLocaleCode, isPrefixedLocale } from "@/lib/i18n";
+import { isLocaleCode, isPrefixedLocale } from "@/lib/i18n";
 import { HomeView } from "@/components/views/home";
 
 export default async function Page({

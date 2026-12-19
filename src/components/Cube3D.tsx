@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useRef, type MutableRefObject } from 'react'
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  type MutableRefObject,
+  type RefObject,
+} from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { ContactShadows } from '@react-three/drei'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
@@ -76,6 +82,7 @@ function roundedRectShape(w: number, h: number, r: number) {
 }
 
 interface Band {
+  index: number
   lo: number
   hi: number
   gain: number
@@ -106,6 +113,7 @@ function buildBands(cells: Cell[]) {
     const hi = Math.max(lo + 1, edge(i + 1))
     const comp = 1 + (lo / 340) * 1.6
     list.push({
+      index: i,
       lo,
       hi,
       gain: comp,
@@ -135,13 +143,27 @@ function buildBands(cells: Cell[]) {
   return { map, dirs }
 }
 
+/** 随歌曲进度预计算的频段能量（20fps，每帧 26 个 0..255 归一化平均值） */
+export interface CubeVisualizer {
+  fps: number
+  bands: number
+  data: Uint8Array
+}
+
 interface CubeModelProps {
-  analyserRef: MutableRefObject<AnalyserNode | null>
+  analyserRef?: MutableRefObject<AnalyserNode | null>
+  visualizerRef?: MutableRefObject<CubeVisualizer | null>
+  audioRef?: RefObject<HTMLAudioElement | null>
   playing: boolean
 }
 
-function CubeModel({ analyserRef, playing }: CubeModelProps) {
-  const cells = useMemo(buildCells, [])
+function CubeModel({
+  analyserRef,
+  visualizerRef,
+  audioRef,
+  playing,
+}: CubeModelProps) {
+  const cells = useMemo(() => buildCells(), [])
   const bands = useMemo(() => buildBands(cells), [cells])
   const groups = useRef<(THREE.Group | null)[]>([])
   const shafts = useRef<(THREE.Mesh | null)[]>([])
@@ -188,7 +210,7 @@ function CubeModel({ analyserRef, playing }: CubeModelProps) {
     }
   }, [assets])
 
-  useFrame((_, rawDelta) => {
+  useFrame((state, rawDelta) => {
     const delta = Math.min(rawDelta, 1 / 20)
 
     // 斜着旋转（不可被鼠标控制）
@@ -197,7 +219,9 @@ function CubeModel({ analyserRef, playing }: CubeModelProps) {
       mainGroupRef.current.rotation.y += 0.005
     }
 
-    const analyser = analyserRef.current
+    const analyser = analyserRef?.current
+    const visualizer = visualizerRef?.current
+    const audio = audioRef?.current
 
     if (analyser && playing) {
       const bins = analyser.frequencyBinCount
@@ -229,6 +253,52 @@ function CubeModel({ analyserRef, playing }: CubeModelProps) {
           const norm = Math.min(1, excess / 0.4)
           rate = b.attack * (0.4 + 0.6 * norm)
         }
+        cur.current[c.id] = prev + (target - prev) * (1 - Math.exp(-delta * rate))
+      }
+    } else if (visualizer && audio && playing) {
+      // 按当前播放进度取该曲目预计算的真实频段能量，沿用原 AnalyserNode 的驱动公式
+      const bandCount = visualizer.bands
+      const frameCount = Math.floor(visualizer.data.length / bandCount)
+      if (frameCount > 0 && bandCount > 0) {
+        const raw = Math.max(0, audio.currentTime) * visualizer.fps
+        const i0 = Math.min(frameCount - 1, Math.floor(raw))
+        const i1 = Math.min(frameCount - 1, i0 + 1)
+        const frac = Math.min(1, Math.max(0, raw - i0))
+        const base0 = i0 * bandCount
+        const base1 = i1 * bandCount
+        for (const c of cells) {
+          const b = bands.map.get(c.id)!
+          const bi = b.index
+          const v0 = visualizer.data[base0 + bi] / 255
+          const v1 = visualizer.data[base1 + bi] / 255
+          const e = (v0 + (v1 - v0) * frac) * b.gain
+          const prev = cur.current[c.id] ?? 0
+          let target = 0
+          let rate = b.release
+          if (e > b.threshold) {
+            const excess = e - b.threshold
+            target = Math.min(MAX_OFFSET, excess * b.scale)
+            const norm = Math.min(1, excess / 0.4)
+            rate = b.attack * (0.4 + 0.6 * norm)
+          }
+          cur.current[c.id] = prev + (target - prev) * (1 - Math.exp(-delta * rate))
+        }
+      }
+    } else if (playing) {
+      // 数据尚未就绪时的占位动画
+      const t = state.clock.elapsedTime
+      const beat = Math.pow(1 - ((t % 0.58) / 0.58), 2)
+      for (const c of cells) {
+        const b = bands.map.get(c.id)!
+        const phase = c.id * 1.7
+        const wave =
+          0.5 +
+          0.28 * Math.sin(t * 2.6 + phase) +
+          0.18 * Math.sin(t * 5.3 - phase * 1.3)
+        const energy = Math.max(0, wave) * (0.55 + 0.45 * beat)
+        const target = Math.min(MAX_OFFSET, energy * b.scale * 0.28)
+        const prev = cur.current[c.id] ?? 0
+        const rate = 10 + 8 * beat
         cur.current[c.id] = prev + (target - prev) * (1 - Math.exp(-delta * rate))
       }
     } else {
@@ -307,14 +377,21 @@ function CubeModel({ analyserRef, playing }: CubeModelProps) {
 }
 
 export interface Cube3DProps {
-  analyserRef: MutableRefObject<AnalyserNode | null>
+  analyserRef?: MutableRefObject<AnalyserNode | null>
+  visualizerRef?: MutableRefObject<CubeVisualizer | null>
+  audioRef?: RefObject<HTMLAudioElement | null>
   playing?: boolean
+  /** 画布离开视口时传 false，停掉渲染循环省电 */
+  active?: boolean
   className?: string
 }
 
 export default function Cube3D({
   analyserRef,
+  visualizerRef,
+  audioRef,
   playing = false,
+  active = true,
   className,
 }: Cube3DProps) {
   return (
@@ -325,6 +402,7 @@ export default function Cube3D({
       <Canvas
         dpr={[1, 2]}
         flat
+        frameloop={active ? 'always' : 'never'}
         camera={{ position: [6, 4.5, 7.2], fov: 40 }}
         gl={{ antialias: true, alpha: true }}
       >
@@ -332,7 +410,12 @@ export default function Cube3D({
         <directionalLight position={[6, 10, 6]} intensity={1.5} />
         <directionalLight position={[-8, -4, -8]} intensity={0.45} />
         <directionalLight position={[0, 8, -9]} intensity={0.9} />
-        <CubeModel analyserRef={analyserRef} playing={playing} />
+        <CubeModel
+          analyserRef={analyserRef}
+          visualizerRef={visualizerRef}
+          audioRef={audioRef}
+          playing={playing}
+        />
         <ContactShadows
           position={[0, -2.3, 0]}
           opacity={0.5}

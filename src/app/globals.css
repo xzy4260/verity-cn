@@ -183,21 +183,7 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
-/* 滚动入场 */
-.reveal {
-  opacity: 0;
-  transform: translateY(24px) scale(0.985);
-  filter: blur(6px);
-  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.8s cubic-bezier(0.16, 1, 0.3, 1),
-              filter 0.8s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, transform, filter;
-}
-.reveal.is-visible {
-  opacity: 1;
-  transform: none;
-  filter: none;
-}
+/* 滚动入场（统一在文件末尾定义，避免两处重复互相覆盖） */
 
 /* 品牌走马灯 */
 .marquee-mask {
@@ -627,21 +613,45 @@ body::-webkit-scrollbar-corner {
   }
 }
 
-/* ---------- 滚动入场：元素进屏时才播，时长收短，不留空白 ---------- */
+/* ---------- 滚动入场：元素进屏时才播，时长收短，不留空白 ----------
+   只动 opacity / transform（合成层属性），不挂 will-change：
+   之前每个元素都常驻一个合成层并带 filter: blur()，手机上长页面会明显掉帧。 */
 .reveal {
   opacity: 0;
   transform: translateY(16px);
-  filter: blur(4px);
   transition:
-    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .reveal.is-visible {
   opacity: 1;
   transform: none;
-  filter: none;
+}
+
+/* ---------- 歌词渐变预览（深色面板内使用） ---------- */
+.lyric-active,
+.lyric-next {
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+.lyric-active {
+  background-image: linear-gradient(90deg, #ffffff 0%, #00aaff 100%);
+}
+.lyric-next {
+  background-image: linear-gradient(90deg, #aaaaaa 0%, #ff00aa 100%);
+  opacity: 0.8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lyric-active {
+    background-size: 200% 100%;
+    animation: lyric-sweep 7s ease-in-out infinite;
+  }
+}
+@keyframes lyric-sweep {
+  0%, 100% { background-position: 0% 50%; }
+  50%      { background-position: 100% 50%; }
 }
 
 /* ---------- 延迟三色 ---------- */

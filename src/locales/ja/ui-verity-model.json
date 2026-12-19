@@ -1,5 +1,8 @@
 {
   "ui-verity-model.001": "回転をリセット",
+  "ui-verity-model.002": "ドラッグで回転 · Ctrl + ホイールで拡大縮小",
+  "ui-verity-model.003": "発話",
+  "ui-verity-model.004": "表情を選択",
   "ui-verity-model.010": "ごきげん",
   "ui-verity-model.011": "平静",
   "ui-verity-model.012": "邪悪",
