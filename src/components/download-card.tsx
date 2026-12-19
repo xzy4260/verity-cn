@@ -22,7 +22,7 @@ import { GithubIcon } from "@/components/github-icon";
 import { Reveal } from "@/components/reveal";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { MIRRORS, MOEPAL, MOEPAL_ICON, netdisksOf, PROBE_URL } from "@/lib/mirrors";
+import { MIRRORS, netdisksOf, PROBE_URL, WENXI_ICON, WENXI_URL } from "@/lib/mirrors";
 import { cn } from "@/lib/utils";
 
 export type Release = {
@@ -479,41 +479,31 @@ export function DownloadCard({ releases }: { releases: Release[] }) {
             </p>
           </div>
 
-                    <div className="mt-3 rounded-lg border bg-muted/30 p-4">
-            <div className="flex items-start gap-3">
-              {/* eslint-disable-next-line @next/next/no-img-element -- 站点小图标，无需优化 */}
-              <img
-                src={MOEPAL_ICON}
-                alt="MoePal"
-                className="mt-0.5 size-6 shrink-0 rounded-md object-contain"
-              />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm">{t("ui-download-card.036")}{" "}
-                  <span className="font-medium text-foreground">MoePal</span>{" "}{t("ui-download-card.037")}</p>
-                <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                  {MOEPAL.map((m) => (
                     <a
-                      key={m.platform}
-                      href={m.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center justify-between gap-2 rounded-lg border bg-background px-3 py-2 transition-colors hover:border-foreground/15"
-                    >
-                      <span className="inline-flex items-center gap-1.5 text-sm font-medium">
-                        {m.platform}
-                        <ExternalLink className="size-3 text-muted-foreground" />
-                      </span>
-                      <span className="shrink-0 text-xs text-muted-foreground">{t("ui-download-card.038")}{" "}
-                        <code className="rounded bg-muted px-1 py-0.5 font-mono">
-                          {m.code}
-                        </code>
-                      </span>
-                    </a>
-                  ))}
-                </div>
-              </div>
+            href={WENXI_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group mt-3 flex items-start gap-3 rounded-lg border bg-muted/30 p-4 transition-colors hover:border-foreground/15"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- 站点小图标，无需优化 */}
+            <img
+              src={WENXI_ICON}
+              alt="wenxi"
+              className="mt-0.5 size-8 shrink-0 rounded-lg object-contain"
+            />
+            <div className="min-w-0 flex-1">
+              <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                <span className="font-medium text-foreground">{t("ui-download-card.036")}</span>
+                <Badge variant="secondary" className="text-[10px]">{t("ui-download-card.038")}</Badge>
+                <GithubIcon className="size-3.5 text-muted-foreground" />
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground">{t("ui-download-card.037")}</p>
+              <span className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-primary">
+                {t("ui-download-card.054")}
+                <ExternalLink className="size-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </span>
             </div>
-          </div>
+          </a>
 
 <p className="mt-3 flex items-start gap-1.5 text-xs text-muted-foreground">
             <Info className="mt-0.5 size-3.5 shrink-0" />{t("ui-download-card.039")}</p>

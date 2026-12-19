@@ -37,9 +37,9 @@
   "ui-download-card.033": ". If you want, you can treat this as a sponsorship for us; no problem at all if you don't want to - we",
   "ui-download-card.034": "Never force you to choose which download method",
   "ui-download-card.035": ", GitHub Straight Chain & Accelerated Mirroring is always available for free.",
-  "ui-download-card.036": "Quark disks can be used",
-  "ui-download-card.037": "Free high-speed download, no membership required. Choose one for your system:",
-  "ui-download-card.038": "Password",
+  "ui-download-card.036": "Quark and other cloud drives can use the open-source project wenxi",
+  "ui-download-card.037": "wenxi (AsterLink) supports 17 cloud drives including Quark, UC, Baidu and 123 — free and high-speed downloads only.",
+  "ui-download-card.038": "Open source",
   "ui-download-card.039": "The content of the net disk is from the same build as GitHub Releases, and the files are exactly the same; the net disk is hosted by a third-party platform, and the actual speed depends on the platform's own speed limiting strategy.",
   "ui-download-card.040": "Select download line",
   "ui-download-card.041": "Select download line",
@@ -54,5 +54,6 @@
   "ui-download-card.050": "Test ${row.label} speed",
   "ui-download-card.051": "Downloads",
   "ui-download-card.052": "No matching mirrors",
-  "ui-download-card.053": "The delay is the measured value of the browser, and it is only for reference due to network fluctuations. The speed measurement will read the maximum 2 MB data returned by the mirror to convert the speed; only the mirror that returns the cross-domain header (Access-Control-Allow-Origin) is measured, and the rest is marked as \"cross-domain restricted\"."
+  "ui-download-card.053": "The delay is the measured value of the browser, and it is only for reference due to network fluctuations. The speed measurement will read the maximum 2 MB data returned by the mirror to convert the speed; only the mirror that returns the cross-domain header (Access-Control-Allow-Origin) is measured, and the rest is marked as \"cross-domain restricted\".",
+  "ui-download-card.054": "View on GitHub"
 }

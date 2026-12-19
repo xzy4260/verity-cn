@@ -120,12 +120,5 @@ export const netdisksOf = (t: (k: string) => string): Netdisk[] => [
   { name: t("data-mirrors.015"), url: "https://cloud.189.cn/web/share?code=U7rumuN3QvEj", note: t("data-mirrors.016"), icon: "/mirrors/tianyi.ico" },
 ];
 
-export type MoePalBuild = { platform: string; url: string; code: string };
-
-export const MOEPAL_ICON = "/mirrors/moepal.png";
-
-export const MOEPAL: MoePalBuild[] = [
-  { platform: "Windows", url: "https://xzy4260.lanzoul.com/b01d7a08zg", code: "b2pj" },
-  { platform: "Android", url: "https://xzy4260.lanzoul.com/b01d7a090h", code: "b7g5" },
-  { platform: "macOS", url: "https://xzy4260.lanzoul.com/b01d7a093a", code: "18yy" },
-];
+export const WENXI_URL = "https://github.com/z7786/wenxi";
+export const WENXI_ICON = "/mirrors/wenxi.png";

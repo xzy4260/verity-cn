@@ -37,9 +37,9 @@
   "ui-download-card.033": "。你願意的話，可以把這當成對我們的贊助；不願意也完全沒問題——我們",
   "ui-download-card.034": "絕不會強制你選擇哪種下載方式",
   "ui-download-card.035": "，GitHub 直鏈與加速鏡像一直免費開放。",
-  "ui-download-card.036": "夸克網盤可以用",
-  "ui-download-card.037": "免費高速下載，不用開會員。按你的系統選一個：",
-  "ui-download-card.038": "密碼",
+  "ui-download-card.036": "夸克網盤等網盤可用開源項目「文析助手」下載",
+  "ui-download-card.037": "文析助手（wenxi）支援夸克、UC、百度、123 等 17 家網盤解析，僅需免費高速下載。",
+  "ui-download-card.038": "開源項目",
   "ui-download-card.039": "網盤內容與 GitHub Releases 出自同一次構建，文件完全一致；網盤由第三方平台託管，實際速度取決於平台自身的限速策略。",
   "ui-download-card.040": "選擇下載線路",
   "ui-download-card.041": "選擇下載線路",
@@ -54,5 +54,6 @@
   "ui-download-card.050": "測試 ${row.label} 速度",
   "ui-download-card.051": "下載",
   "ui-download-card.052": "沒有匹配的鏡像",
-  "ui-download-card.053": "延遲為瀏覽器實測值，受網絡波動影響僅供參考。測速會讀取鏡像返回的最多 2 MB 數據來換算速度；只有返回跨域頭（Access-Control-Allow-Origin）的鏡像測得出，其餘標為「跨域受限」。"
+  "ui-download-card.053": "延遲為瀏覽器實測值，受網絡波動影響僅供參考。測速會讀取鏡像返回的最多 2 MB 數據來換算速度；只有返回跨域頭（Access-Control-Allow-Origin）的鏡像測得出，其餘標為「跨域受限」。",
+  "ui-download-card.054": "前往 GitHub 查看"
 }

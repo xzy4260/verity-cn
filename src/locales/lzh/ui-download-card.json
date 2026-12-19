@@ -37,9 +37,9 @@
   "ui-download-card.033": "。尔若情愿，可视作对吾侪之赞助；不愿亦无妨——吾侪",
   "ui-download-card.034": "断断不强尔择何种下载之法",
   "ui-download-card.035": "，GitHub 直链与加速之镜，永久无偿而开放。",
-  "ui-download-card.036": "夸克云仓可以",
-  "ui-download-card.037": "无偿而高速下载，毋庸开会员。依尔之系统，择一即可：",
-  "ui-download-card.038": "密语",
+  "ui-download-card.036": "夸克云仓等云仓可用开源之作「文析助手」取件",
+  "ui-download-card.037": "文析助手（wenxi）可解夸克、UC、百度、一二三 等十七家云仓，唯需无偿而高速下载。",
+  "ui-download-card.038": "开源项目",
   "ui-download-card.039": "云仓之件与 GitHub Releases 同出一构，文件毫发无差；云仓由第三方之平台代管，实际迟速，悉决于平台自身限速之策。",
   "ui-download-card.040": "择下载之路",
   "ui-download-card.041": "择下载之路",
@@ -54,5 +54,6 @@
   "ui-download-card.050": "测 ${row.label} 之快慢",
   "ui-download-card.051": "取件",
   "ui-download-card.052": "无相当之镜像",
-  "ui-download-card.053": "迟速乃浏览器亲测之值，受网络波动所扰，仅供参考。测速者，读镜像所还至多 2 MB 之数据以折算快慢；惟还跨域之头（Access-Control-Allow-Origin）之镜像可测得之，余者悉标「跨域所限」。"
+  "ui-download-card.053": "迟速乃浏览器亲测之值，受网络波动所扰，仅供参考。测速者，读镜像所还至多 2 MB 之数据以折算快慢；惟还跨域之头（Access-Control-Allow-Origin）之镜像可测得之，余者悉标「跨域所限」。",
+  "ui-download-card.054": "往 GitHub 观之"
 }
