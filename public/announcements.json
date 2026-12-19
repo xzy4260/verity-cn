@@ -2,6 +2,19 @@
   "schema": 1,
   "announcements": [
     {
+      "id": "2026-12-19-proxy-service-offline",
+      "level": "warning",
+      "title": "Verity-cn 内置代理服务下线通知",
+      "date": "2026-12-19",
+      "file": "announcements/2026-12-19-proxy-service-offline.md",
+      "expires": "",
+      "minVersion": "",
+      "maxVersion": "",
+      "popup": false,
+      "link": "",
+      "linkText": ""
+    },
+    {
       "id": "2026-12-13-v3.5.4-release",
       "level": "info",
       "title": "Verity-cn v3.5.4 正式上线",
